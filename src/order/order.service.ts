@@ -22,7 +22,7 @@ export class OrderService {
 
   async createOrder({ userId, price }: CreateOrderDto): Promise<OrderEntity> {
     return await this.databaseService.transaction(async (queryRunner) => {
-      const billing = await this.billingService.createHistory(
+      const billing = await this.billingService.createOperation(
         queryRunner,
         userId,
         price / -1,

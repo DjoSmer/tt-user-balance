@@ -3,7 +3,7 @@ import * as env from 'env-var';
 
 export default registerAs('idempotency-config', () => ({
   host: env.get('REDIS_HOST').required().default('localhost').asString(),
-  port: env.get('REDIS_PORT').required().default('6739').asPortNumber(),
+  port: env.get('REDIS_PORT').required().default('6379').asPortNumber(),
   username: env.get('REDIS_USER')
     ? env.get('REDIS_USER').asString()
     : undefined,

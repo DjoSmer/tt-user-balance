@@ -25,7 +25,7 @@ export class BillingService {
     await this.userService.findByIdOrFail(userId);
 
     return this.databaseService.transaction((queryRunner) =>
-      this.createHistory(
+      this.createOperation(
         queryRunner,
         userId,
         amount,
@@ -43,7 +43,7 @@ export class BillingService {
     await this.userService.findByIdOrFail(userId);
 
     return this.databaseService.transaction((queryRunner) =>
-      this.createHistory(
+      this.createOperation(
         queryRunner,
         userId,
         amount,
@@ -53,7 +53,7 @@ export class BillingService {
     );
   }
 
-  async createHistory(
+  async createOperation(
     queryRunner: QueryRunner,
     userId: string,
     amount: number,
