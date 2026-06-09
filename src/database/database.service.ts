@@ -8,7 +8,7 @@ import { DataSource, QueryRunner } from 'typeorm';
 
 @Injectable()
 export class DatabaseService {
-  private readonly logger: Logger;
+  private readonly logger = new Logger(DatabaseService.name);
 
   constructor(private readonly dataSource: DataSource) {}
 
