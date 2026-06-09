@@ -1,10 +1,10 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '@app/database/entities';
 import { UserBalanceEntity } from '../entities/user-balance.entity';
-import { BalanceAction } from '../interfaces/balance-action.enum';
+import { BillingOperationAction } from '../interfaces/billing-operation-action.enum';
 
-@Entity('balance_history')
-export class BalanceHistoryEntity extends BaseEntity {
+@Entity('billing_operation')
+export class BillingOperationEntity extends BaseEntity {
   @Column({ type: 'uuid' })
   userId: string;
 
@@ -12,12 +12,12 @@ export class BalanceHistoryEntity extends BaseEntity {
   @JoinColumn({ name: 'userId', referencedColumnName: 'userId' })
   userBalance: UserBalanceEntity;
 
-  @Column({ type: 'enum', enum: BalanceAction })
-  action: BalanceAction;
+  @Column({ type: 'enum', enum: BillingOperationAction })
+  action: BillingOperationAction;
 
   @Column({ type: 'int', default: 0 })
   amount: number;
 
   @Column({ type: 'int', default: 0 })
-  version: number;
+  balanceVersion: number;
 }
