@@ -24,8 +24,17 @@ export class BillingService {
     return this.createHistory(userId, amount, BalanceAction.DEPOSITED);
   }
 
-  withdrawal(userId: string, amount: number): Promise<BillingResponse> {
-    return this.createHistory(userId, amount, BalanceAction.WITHDRAWAL);
+  withdrawal(
+    userId: string,
+    amount: number,
+    options?: { delay?: number },
+  ): Promise<BillingResponse> {
+    return this.createHistory(
+      userId,
+      amount,
+      BalanceAction.WITHDRAWAL,
+      options,
+    );
   }
 
   purchase(userId: string, amount: number): Promise<BillingResponse> {
@@ -36,6 +45,7 @@ export class BillingService {
     userId: string,
     amount: number,
     action: BalanceAction,
+    options?: { delay?: number }, // для тестов
   ): Promise<BillingResponse> {
     //сначала проверяем пользователя, после создаем транзакцию
     await this.userService.findByIdOrFail(userId);
@@ -43,9 +53,15 @@ export class BillingService {
     return this.databaseService.transaction(async (queryRunner) => {
       let userBalance = await this.userBalanceRepository
         .createQueryBuilder('ub', queryRunner)
-        .setLock('pessimistic_write')
+        .setLock('pessimistic_write') //Distributed lock
+        .setOnLocked('nowait')
         .where('ub.userId = :userId', { userId })
         .getOne();
+
+      // Лучше Lock делать через Redis, тестировать было бы проще
+      if (options?.delay) {
+        await new Promise((resolve) => setTimeout(resolve, options.delay));
+      }
 
       if (!userBalance) {
         userBalance = this.userBalanceRepository.create({
