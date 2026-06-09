@@ -14,5 +14,5 @@ export class OrderEntity extends BaseEntity {
   price: number;
 
   @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })
-  status: number;
+  status: OrderStatus;
 }

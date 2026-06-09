@@ -1,5 +1,7 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Queue } from 'bullmq';
 import { Repository } from 'typeorm';
 import { BillingOperationAction } from '@app/billing/interfaces/billing-operation-action.enum';
 import { BillingService } from '@app/billing/billing.service';
@@ -14,6 +16,8 @@ export class OrderService {
     private readonly orderRepository: Repository<OrderEntity>,
     private readonly billingService: BillingService,
     private readonly databaseService: DatabaseService,
+    @InjectQueue('orders-queue')
+    private ordersQueue: Queue,
   ) {}
 
   async createOrder({ userId, price }: CreateOrderDto): Promise<OrderEntity> {
@@ -32,6 +36,9 @@ export class OrderService {
           billingId: billing.id,
         }),
       );
+
+      // В реале consumer скорей всего будет на другом микросервисе, и тогда лучше применить Transactional Outbox
+      await this.ordersQueue.add('confirm-order', { orderId: order.id });
 
       return order;
     });
