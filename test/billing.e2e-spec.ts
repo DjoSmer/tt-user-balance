@@ -3,17 +3,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '@app/app.module';
+import { UserService } from '@app/user/user.service';
 
 describe('POST /api/billing', () => {
   let app: INestApplication<App>;
   let apiRequest: ReturnType<typeof request>;
-
-  const user = {
-    email: `billing_${Date.now()}@test.com`,
-  };
   let userId: string;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -25,17 +22,19 @@ describe('POST /api/billing', () => {
     await app.init();
 
     apiRequest = request(app.getHttpServer());
+
+    const userService = moduleFixture.get(UserService);
+    const testUser = await userService.create({
+      email: `billing_${Date.now()}@test.com`,
+    });
+    userId = testUser.id;
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     await app.close();
   });
 
   it('should deposit 100 to user balance', async () => {
-    const res = await apiRequest.post('/api/users').send(user);
-    expect(res.status).toBe(201);
-
-    userId = res.body.id;
     const billingBody = {
       userId,
       amount: 100,
