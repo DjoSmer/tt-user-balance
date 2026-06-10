@@ -1,6 +1,6 @@
 # TT User Balance
 
-Небольшой веб-сервер на **Nest.js**, реализующий надежную систему списания баланса пользователя с защитой 
+Небольшой веб-сервер на **Nest.js**, реализующий надежную систему списания баланса пользователя с защитой
 от двойного расходования (Double-Spending) и ведением истории операций. Паттерн **Event Sourcing**.
 
 ## Особенности реализации
@@ -26,6 +26,8 @@ docker compose exec app npm run test
 ```bash
 docker compose exec app npm run test:e2e
 ```
+
+[Список покрытых сценариев](#список-покрытых-сценариев)
 
 ## API
 
@@ -175,6 +177,29 @@ sequenceDiagram
         Processor-->>Queue: Task finished (ACK)
     end
 ```
+
+## Список покрытых сценариев
+
+### Тесты
+*   **UserService**:
+    * should find by id a user.
+    * should throw NotFoundException when user does not exist.
+    * should create a user.
+    * should throw ConflictException when user exist.
+
+### E2E тесты
+*   **POST /api/billing**:
+    * should deposit 100 to user balance.
+    * should withdrawal 20 to user balance.
+    * should error Bad Request when deposit amount is negative.
+    * should error Bad Request when withdrawal amount is positive.
+    * try to do deposit operations with equal idempotency key.
+    * should reject withdrawal request if user balance is insufficient.
+    * should prevent double-spending and reject the second request when processed concurrently.
+
+*   **POST /api/orders**:
+    * should create a order.
+    * should deposit 10 and balance = 60 after created a order.
 
 ## 🛠 Стек технологий
 * **Framework:** Nest.js (TypeScript)
